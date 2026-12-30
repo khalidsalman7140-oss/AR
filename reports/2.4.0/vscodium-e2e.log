@@ -1,0 +1,18 @@
+Extension 'arab-lang-2.4.0.vsix' was successfully installed.
+PASS مثبتة وتتفعّل
+PASS الأسماء العربية استُعيدت
+PASS اسم اللغة «عرب» وأيقونتها
+PASS الدليل الكامل والإصدار
+PASS الأوامر مسجلة
+PASS لغة arab والتشخيص
+PASS التنسيق
+PASS زر التشغيل بمحرك ARAB 2 (مع SQLite المرفقة)
+PASS المحرك القديم لمكتبات Python
+PASS التنقيح: نقطة توقف ومتغيرات وخطوة ومتابعة
+PASS بناء ملف تنفيذي
+PASS البناء من النية بأمر المحرر
+PASS الجسر: استدعاء Python وJavaScript بزر التشغيل
+PASS تسجيل خادم MCP
+PASS الجسر: بناء Java وGo من المحرر
+DONE failed=0
+exit=0  logs=/tmp/tmp.ve2FmIedp6

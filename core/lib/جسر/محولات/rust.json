@@ -1,0 +1,1 @@
+{"أداة":"rustc","متغير":"ARAB_RUSTC","امتدادات":[".rs"],"مضيف":"../rust","تحضير":[{"انسخ":["{target}","{out}/user.rs"]},{"انسخ":["{host}/host.rs","{out}/host.rs"]},["{tool}","--edition","2021","-O","host.rs","-o","worker"]],"تشغيل":["{out}/worker"]}

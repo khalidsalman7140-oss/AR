@@ -1,0 +1,1 @@
+{"أداة":"go","متغير":"ARAB_GO","امتدادات":[".go"],"مضيف":"../go","تحضير":[{"انسخ":["{target}","{out}/user.go"]},{"انسخ":["{host}/host.go","{out}/host.go"]},["{tool}","build","-o","worker","host.go","user.go"]],"تشغيل":["{out}/worker"]}

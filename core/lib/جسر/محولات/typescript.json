@@ -1,0 +1,1 @@
+{"أداة":"node","متغير":"ARAB_NODE","امتدادات":[".ts"],"مضيف":"../javascript","تشغيل":["{tool}","--experimental-strip-types","--no-warnings","{host}/host.js","{target}","{project}"]}

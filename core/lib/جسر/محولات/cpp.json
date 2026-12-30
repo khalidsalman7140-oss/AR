@@ -1,0 +1,1 @@
+{"أداة":"g++","متغير":"ARAB_CXX","امتدادات":[".cpp",".cc"],"مضيف":"../cpp","تحضير":[["{tool}","-std=c++17","-O2","-I","{host}","{target}","{host}/main.cpp","-o","{out}/worker"]],"تشغيل":["{out}/worker"]}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشروع عرب</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:960px;margin:auto;padding:16px}
+nav button{margin:0 0 8px 8px;padding:8px 16px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+label{display:flex;flex-direction:column;font-size:14px}
+input{padding:6px}
+.t{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #8886;padding:6px;text-align:right}
+#err{color:#c33;min-height:1.4em}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<form id="login" hidden><label>الاسم<input name="user" autocomplete="username" required></label><label>كلمة السر<input name="pass" type="password" autocomplete="current-password" required></label><button>دخول</button></form>
+<nav id="nav"></nav>
+<form id="form"></form>
+<p id="err"></p>
+<div class="t"><table id="table"></table></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+let current, token = '';
+async function api(method, path, body) {
+  const headers = {'Content-Type': 'application/json'};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(path, {method, headers, body: body && JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data['خطأ']);
+  return data;
+}
+function input(f) {
+  const i = el('input'); i.name = f['اسم'];
+  i.type = {'تاريخ': 'date', 'منطقي': 'checkbox', 'عدد': 'number', 'عدد_صحيح': 'number', 'مرجع': 'number'}[f['نوع']] || 'text';
+  if (f['نوع'] === 'عدد') i.step = 'any';
+  return i;
+}
+async function show(entity) {
+  current = entity; $('err').textContent = '';
+  $('form').replaceChildren(...entity['حقول'].map(f => { const l = el('label', f['اسم'] + (f['مطلوب'] ? ' *' : '')); l.append(input(f)); return l; }), el('button', 'إضافة'));
+  let rows = [];
+  try { rows = await api('GET', '/api/' + encodeURIComponent(entity['اسم'])); }
+  catch (e) { $('err').textContent = e.message; }
+  const names = ['معرف', ...entity['حقول'].map(f => f['اسم'])];
+  const head = el('tr'); head.append(...names.map(n => el('th', n)), el('th', ''));
+  $('table').replaceChildren(head, ...rows.map(row => {
+    const tr = el('tr'); tr.append(...names.map(n => el('td', row[n] ?? '')));
+    const del = el('button', 'حذف');
+    del.onclick = () => api('DELETE', '/api/' + encodeURIComponent(entity['اسم']) + '/' + row['معرف']).then(() => show(entity)).catch(e => $('err').textContent = e.message);
+    const td = el('td'); td.append(del); tr.append(td); return tr;
+  }));
+}
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  const data = {};
+  for (const f of current['حقول']) {
+    const i = $('form').elements[f['اسم']];
+    if (i.type === 'checkbox') data[f['اسم']] = i.checked;
+    else if (i.value !== '') data[f['اسم']] = i.type === 'number' ? Number(i.value) : i.value;
+  }
+  try { await api('POST', '/api/' + encodeURIComponent(current['اسم']), data); await show(current); }
+  catch (e) { $('err').textContent = e.message; }
+};
+api('GET', '/api/schema').then(s => {
+  $('title').textContent = s['المشروع']; document.title = s['المشروع'];
+  const start = () => {
+    $('nav').replaceChildren(...s['الكيانات'].map(e => { const b = el('button', e['اسم']); b.onclick = () => show(e); return b; }));
+    show(s['الكيانات'][0]);
+  };
+  if (!s['دخول']) return start();
+  $('login').hidden = false;
+  $('login').onsubmit = async ev => {
+    ev.preventDefault(); $('err').textContent = '';
+    try {
+      const f = $('login').elements;
+      token = (await api('POST', '/api/login', {'اسم': f.user.value, 'كلمة': f.pass.value}))['رمز'];
+      $('login').reset(); $('login').hidden = true; start();
+    } catch (e) { $('err').textContent = e.message; }
+  };
+});
+</script>
+</body>
+</html>

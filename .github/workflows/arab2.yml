@@ -1,0 +1,63 @@
+name: ARAB
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64 && pip install ziglang zstandard
+      - run: core/fetch_deps.sh "$RUNNER_TEMP/deps"
+      - run: DEPS="$RUNNER_TEMP/deps" core/release.sh all
+      - run: |
+          for t in run net apps dev intent bridge contracts security aui eco; do ARAB_BIN=$PWD/vscode-extension/bin/linux-x64/arab python3 core/tests/$t.py || exit 1; done
+          python3 tests/run_tests.py
+          python3 tools/check_docs.py
+      - uses: actions/upload-artifact@v4
+        with: { name: engines, path: vscode-extension/bin }
+      - uses: actions/upload-artifact@v4
+        with: { name: vsix, path: dist/*.vsix }
+  clean:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: { image: ["ubuntu:20.04", "ubuntu:22.04", "debian:11", "fedora:40"] }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/download-artifact@v4
+        with: { name: engines, path: engines }
+      - name: تشغيل في حاوية فارغة دون شبكة
+        run: |
+          chmod +x engines/linux-x64/arab
+          docker pull ${{ matrix.image }}
+          docker run --rm --network none -v "$PWD":/w:ro ${{ matrix.image }} sh -c 'cd /tmp && for f in /w/core/tests/cases/*.arab; do cp $f t.arab; /w/engines/linux-x64/arab شغل t.arab > o.txt 2>&1; cmp -s o.txt ${f%.arab}.out || { echo FAIL $f; cat o.txt; exit 1; }; done; echo OK'
+  verify:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, bin: win32-x64/arab.exe }
+          - { os: macos-latest, bin: darwin-arm64/arab }
+          - { os: ubuntu-24.04-arm, bin: linux-arm64/arab }
+    runs-on: ${{ matrix.os }}
+    env: { PYTHONUTF8: "1", ARAB_BIN: "${{ github.workspace }}/engines/${{ matrix.bin }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/download-artifact@v4
+        with: { name: engines, path: engines }
+      - if: runner.os != 'Windows'
+        run: chmod +x "$ARAB_BIN"
+      - run: python core/tests/run.py
+      - run: python core/tests/net.py
+      - run: python core/tests/apps.py
+      - run: python core/tests/dev.py
+      - run: python core/tests/intent.py
+      - run: python core/tests/bridge.py
+      - run: python core/tests/aui.py

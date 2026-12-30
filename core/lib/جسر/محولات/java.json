@@ -1,0 +1,1 @@
+{"أداة":"javac","متغير":"ARAB_JAVAC","امتدادات":[".java"],"مضيف":"../java","تحضير":[["{tool}","-encoding","utf-8","-d","{out}","{host}/AuiHost.java","{target}"]],"تشغيل":["java","-Dfile.encoding=UTF-8","-cp","{out}","AuiHost","{name}"]}

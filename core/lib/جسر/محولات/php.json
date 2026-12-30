@@ -1,0 +1,1 @@
+{"أداة":"php","متغير":"ARAB_PHP","امتدادات":[".php"],"مضيف":"../php","تشغيل":["{tool}","-d","display_errors=stderr","{host}/host.php","{target}"]}
